@@ -26,7 +26,7 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from eval.llm import FakeClient, OpenAICompatClient, load_config  # noqa: E402
+from eval.llm import FakeClient, OpenAICompatClient, QuotaExhausted, load_config  # noqa: E402
 from eval.metrics import classify_error, extract_json, score_case, summarise  # noqa: E402
 from registry.registry import Registry  # noqa: E402
 
@@ -211,7 +211,11 @@ def main(argv: list[str] | None = None) -> int:
         for pid in prompts:
             versions = reg.versions(pid) if args.all_versions else [args.version or reg.latest(pid)]
             for v in versions:
-                s = run(reg, client, m, pid, v, cases, args.repair, out_dir, cfg["models"][m].get("price_per_mtok"))
+                try:
+                    s = run(reg, client, m, pid, v, cases, args.repair, out_dir, cfg["models"][m].get("price_per_mtok"))
+                except QuotaExhausted as e:
+                    print(f"STOPPED {m} {pid} {v}: {e}\nNothing was written for this run; earlier results are kept.")
+                    return 2
                 append_summary(out_dir / "summary.csv", s)
                 print(f"{m:14} {pid:24} {v:6} n={s['n']:2} valid1={s['valid_first_pass']} validR={s['valid_after_repair']} "
                       f"acc={s['label_accuracy']} f1={s['label_macro_f1']} p95={s['latency_p95_s']}s")

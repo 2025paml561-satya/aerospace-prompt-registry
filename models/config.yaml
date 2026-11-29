@@ -31,14 +31,16 @@ models:
     hardware: Groq hosted inference
     price_per_mtok: {input: null, output: null}
 
-  # DeepSeek is not served by Groq. It runs on the BITS lab A100 through Ollama 0.12.6 (see docs/LAB_RUN.md).
-  # The endpoint is local to the lab notebook, so this entry only works there.
-  deepseek-r1-14b:
+  # DeepSeek is not served by Groq. It runs locally through Ollama on the author's laptop.
+  # deepseek-r1:7b was tried first: it did not fit the 4 GB GPU (55% CPU) and generated about 2 tokens/s,
+  # about 5 minutes per call, so the full run would have taken 8 to 9 hours. The 1.5B distill runs fully on the GPU.
+  deepseek-r1-1.5b:
     family: deepseek
-    provider: ollama 0.12.6 (local, BITS lab Prayogshala notebook)
+    provider: ollama 0.40.19 (local)
     base_url: http://localhost:11434/v1
     api_key_env: null
-    model_id: deepseek-r1:14b
-    quantisation: Q4_K_M (Ollama default for deepseek-r1:14b, DeepSeek-R1-Distill-Qwen-14B)
-    hardware: NVIDIA A100 80 GB, driver 535
+    model_id: deepseek-r1:1.5b
+    quantisation: Q4_K_M (Ollama default, DeepSeek-R1-Distill-Qwen-1.5B), context 8192 (OLLAMA_CONTEXT_LENGTH)
+    hardware: laptop, NVIDIA GeForce RTX 3050 Laptop GPU (4 GB VRAM), model fully on GPU
     price_per_mtok: {input: null, output: null}   # self-hosted: no per-token price
+

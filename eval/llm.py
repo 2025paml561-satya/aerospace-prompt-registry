@@ -21,6 +21,10 @@ CONFIG_PATH = Path(__file__).resolve().parent.parent / "models" / "config.yaml"
 THINK = re.compile(r"<think>.*?</think>", re.DOTALL | re.IGNORECASE)
 
 
+class QuotaExhausted(RuntimeError):
+    """The provider's daily quota is used up. The run must stop instead of logging failed calls as results."""
+
+
 @dataclass
 class LLMResult:
     text: str
@@ -84,6 +88,8 @@ class OpenAICompatClient:
                 last_error = f"{type(e).__name__}: {e}"
                 slept += self._sleep(min(2 ** attempt, 30))
                 continue
+            if r.status_code == 429 and ("per day" in r.text or "(TPD)" in r.text or "(RPD)" in r.text):
+                raise QuotaExhausted(f"{self.name}: daily quota reached: {r.text[:300]}")
             if r.status_code in (429, 500, 502, 503, 504):
                 last_error = f"HTTP {r.status_code}"
                 wait = float(r.headers.get("retry-after", 0) or 0) or min(2 ** attempt, 30)

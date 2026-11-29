@@ -4,3 +4,5 @@
 .pytest_cache/
 eval/_smoke/
 
+eval/*.log
+eval/*.err

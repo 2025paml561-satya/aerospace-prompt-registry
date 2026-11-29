@@ -16,9 +16,9 @@ model_variants:
   qwen3-27b:
     reasoning_effort: none
     strip_think_tags: true
-  deepseek-r1-14b:
+  deepseek-r1-1.5b:
     strip_think_tags: true
-    max_tokens: 4000
+    max_tokens: 3000
 changelog:
   - "1.0.0: First release. Status and owner rules S1 to S8, three worked examples (deferred, escalated, blocked)."
 system_prompt: |

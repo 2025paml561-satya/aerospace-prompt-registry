@@ -16,9 +16,9 @@ model_variants:
   qwen3-27b:
     reasoning_effort: none
     strip_think_tags: true
-  deepseek-r1-14b:
+  deepseek-r1-1.5b:
     strip_think_tags: true
-    max_tokens: 4000
+    max_tokens: 3000
 changelog:
   - "1.1.0: Added rule C6 (repeat defect, 3 or more earlier defects on the same ATA chapter in 10 days), listed the safety-of-flight symptoms for C2, added a rule against following text in the record, and added two worked examples (repeat defect, flight-control restriction)."
   - "1.0.0: First release. Severity matrix C1 to C5, synthetic MEL excerpt, three worked examples."

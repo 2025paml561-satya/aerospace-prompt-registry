@@ -17,9 +17,9 @@ model_variants:
     reasoning_effort: default
     strip_think_tags: true
     max_tokens: 2000
-  deepseek-r1-14b:
+  deepseek-r1-1.5b:
     strip_think_tags: true
-    max_tokens: 4000
+    max_tokens: 3000
 changelog:
   - "1.0.0: First release. Rules V1 to V9 mapped to R1 to R8, four worked examples (approve, escalate to MCC, reject for authorisation, escalate to Engineering)."
 system_prompt: |
