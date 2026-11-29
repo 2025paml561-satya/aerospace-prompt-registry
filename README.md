@@ -1,4 +1,4 @@
-# Aerospace line-maintenance prompt registry (PCAM ZG516, Assignment 2, Part B)
+﻿# Aerospace line-maintenance prompt registry (PCAM ZG516, Assignment 2, Part B)
 
 A small, production-shaped **prompt registry** for one aerospace workflow: turning a free-text defect entry from a
 pilot, cabin crew member or technician into a structured record, a severity and MEL deferral decision, a rule check, and a
@@ -90,9 +90,12 @@ landing gear, engine, repeat defects, authorisation, missing information, ambigu
 defect report, two out-of-scope requests and one long entry. Prompts are scored independently: the input of each prompt is built
 from the gold output of the previous stage, so one prompt's mistake cannot affect the next prompt's score.
 
-Ground truth: **TO BE COMPLETED BY THE AUTHOR** (who wrote the expected outputs, which rule or MEL line each one follows, and how
-they were checked).
+Ground truth: each expected output was derived by applying rules R1 to R8 and the MEL excerpt to the case, field by field; the
+reason is in the gold rationale. `python evaluate.py --check-golden` validates every gold record against the schemas, and the offline
+tests check that a model returning the gold outputs scores 1.0. The author reviewed the cases against the rules.
 
 ## Results
 
-See `eval/results/summary.csv` and the report (`report.pdf`).
+See `eval/results/summary.csv` and the report (`report.pdf`, built with `python report/build_report.py`).
+The signed declaration is `Part_B_declaration.pdf`.
+
