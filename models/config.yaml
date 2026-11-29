@@ -1,0 +1,44 @@
+﻿# Model endpoints for the evaluation. Keys are the names used in registry model_variants and in `--model`.
+# All three are open-weight models. They are called through OpenAI-compatible chat endpoints, so a model can be
+# moved to another provider (Ollama, vLLM, OpenRouter, Together) by changing base_url, api_key_env and model_id.
+# Secrets are read from the environment variable named in api_key_env and are never stored in the repository.
+#
+# price_per_mtok is USD per million tokens from the provider's public price list on the run date.
+# Leave it null when unknown: the cost columns then show "n/a".
+defaults:
+  seed: 7
+  timeout_s: 120
+  max_retries: 6
+
+models:
+  gpt-oss-20b:
+    family: gpt-oss
+    provider: groq
+    base_url: https://api.groq.com/openai/v1
+    api_key_env: GROQ_API_KEY
+    model_id: openai/gpt-oss-20b
+    quantisation: provider default (not published)
+    hardware: Groq hosted inference
+    price_per_mtok: {input: null, output: null}
+
+  qwen3-27b:
+    family: qwen
+    provider: groq
+    base_url: https://api.groq.com/openai/v1
+    api_key_env: GROQ_API_KEY
+    model_id: qwen/qwen3.8-27b
+    quantisation: provider default (not published)
+    hardware: Groq hosted inference
+    price_per_mtok: {input: null, output: null}
+
+  # DeepSeek is not served by Groq. It runs on the BITS lab A100 through Ollama 0.12.6 (see docs/LAB_RUN.md).
+  # The endpoint is local to the lab notebook, so this entry only works there.
+  deepseek-r1-14b:
+    family: deepseek
+    provider: ollama 0.12.6 (local, BITS lab Prayogshala notebook)
+    base_url: http://localhost:11434/v1
+    api_key_env: null
+    model_id: deepseek-r1:14b
+    quantisation: Q4_K_M (Ollama default for deepseek-r1:14b, DeepSeek-R1-Distill-Qwen-14B)
+    hardware: NVIDIA A100 80 GB, driver 535
+    price_per_mtok: {input: null, output: null}   # self-hosted: no per-token price
