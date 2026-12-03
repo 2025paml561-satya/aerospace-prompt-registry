@@ -157,6 +157,11 @@ percent on the CPU at about 2 tokens per second, about 5 minutes per call, so I 
 - **Schema echo and reasoning drift (DeepSeek-R1 1.5B).** On most extractor cases the model returned the JSON *schema* itself
   (`{"$defs": ...}`) or an unfinished object; on the classifier it assigned AOG to routine defects and then failed R1 or R5. Its
   long reasoning (800 to 1,400 output tokens per call) did not improve the answer.
+- **Wrong or missing ATA chapter (gpt-oss-20b extractor).** Schema validity was 1.00, but the ATA chapter was right on only 10 of
+  17 cases. It left the chapter empty for the fumes report (G04), the pitot heat fault (G11) and the injected fuel-leak report
+  (G14), listing it as missing, and chose a neighbouring chapter in five cases (engine oil 79 as engine 72, bleed 36 as air
+  conditioning 21, lavatory smoke detector 26 as cabin 25). Qwen made one such error. The ATA table in rule E4 is not enough for
+  gpt-oss-20b; a next version would add one example per confusable pair.
 - **Disputed gold label (G19, both Groq models, both versions).** A hydraulic leak on the nose-gear steering actuator with normal
   indications is MAJOR in my gold set, but both models chose CRITICAL under C2. C2 lists landing gear as a critical chapter and
   does not say a leak with normal indications is excluded. The models' reading is defensible, so this is a gap in my rules, not
@@ -173,14 +178,12 @@ repeat defects G08 and G09 are now flagged). gpt-oss-20b loses one severity labe
 MAJOR, although its own rationale cites category D. 1.1.0 is the default.
 
 ### 3.6 Model-to-use-case selection
-<!-- UPDATE after the remaining runs: extractor and summariser rows -->
-
 | Prompt | Model | Evidence | Gate before use |
 |---|---|---|---|
-| `defect_extractor` | Qwen3 27B | valid 1.00, field exact 0.97, list F1 0.93; both out-of-scope cases correct | validity at least 0.95 first pass, ATA accuracy at least 0.90 |
+| `defect_extractor` | Qwen3 27B | ATA accuracy 0.94 against 0.59 for gpt-oss-20b, field exact 0.97, list F1 0.93; both out-of-scope cases correct | validity at least 0.95 first pass, ATA accuracy at least 0.90 |
 | `defect_classifier` 1.1.0 | Qwen3 27B | valid 1.00, severity accuracy 0.94, all fields 0.89, no business-rule errors, p95 1.8 s | no business-rule error on AOG or CRITICAL cases; drop of at most 2 points in macro-F1 |
 | `airworthiness_validator` | Qwen3 27B | verdict accuracy 1.00, valid 1.00; gpt-oss-20b lost 3 cases to broken JSON | validity 1.00 on safety cases, no approve on a case whose gold verdict is escalate |
-| `release_summariser` | pending | pending | status accuracy at least 0.95, all required phrases present |
+| `release_summariser` | Qwen3 27B | status, owner and required phrases 1.00 on both Groq models; Qwen is faster (p95 1.2 s against 1.4 s) and writes half the output tokens (138 against 285) | status accuracy at least 0.95, all required phrases present, no forbidden phrase |
 | none | DeepSeek-R1-Distill 1.5B | first-pass validity 0.05 to 0.56 | not suitable; a fair DeepSeek test needs the 14B distill on a larger GPU |
 
 gpt-oss-20b is the fallback for the classifier (valid 1.00, severity accuracy 0.89) if Qwen becomes unavailable, after its
@@ -189,12 +192,15 @@ and the switch is rolled back if a gate fails or a reviewing engineer reports a 
 
 ## 4. Reflect
 
-**What surprised me.** The small reasoning model was not just weaker; it failed in a different way, by copying the schema back
+**What surprised me.** Schema validity said little about quality: gpt-oss-20b was 1.00 valid on the extractor and still got
+about a third of the ATA chapters wrong. The small reasoning model was not just weaker; it failed in a different way, by copying the schema back
 instead of answering, and by thinking for 1,000 tokens and then breaking a rule. The larger instruct models almost never broke
 the schema, and gpt-oss-20b's three failures were a single stray character that a re-prompt did not fix. The most important
 error (G12) was schema-valid: validators catch outputs that break a rule, but not outputs that apply the wrong rule correctly.
 
-**Limits of a 20-case golden set.** Twenty cases cover each rule only once or twice, so one case changes accuracy by five
+**Limits of a 20-case golden set.** The summariser check (status, owner, required and forbidden phrases) scored both Groq
+models 1.00, which shows the metric is too easy: it does not judge whether the note is clear or complete, so a human-scored rubric
+is the next step. Twenty cases cover each rule only once or twice, so one case changes accuracy by five
 points, and G19 shows that some gold labels are judgement calls. I wrote the cases myself from the rules, so they test whether the
 model follows the rules as I wrote them, not whether the rules are right. To grow it I would add cases from real, anonymised
 entries every time an engineer overrides the system, keep a second reviewer for each new label, and tag each case with the rule
