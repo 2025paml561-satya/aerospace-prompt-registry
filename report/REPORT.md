@@ -119,7 +119,7 @@ Difficulty tags: 5 easy, 6 medium, 5 hard, 4 adversarial; with the missing-field
 prompts are scored on 18 cases. **Provenance:** each expected output was derived by applying rules R1 to R8 and the MEL excerpt
 to the case, one field at a time, and the reason is written in the gold rationale. **Checks:** `python evaluate.py --check-golden`
 validates every gold record against the input and output schemas (0 problems), and the offline tests run an oracle model that
-returns the gold outputs and must score 1.0. **[AUTHOR TO CONFIRM: "I reviewed every case against the rules on 29 Nov 2026."]**
+returns the gold outputs and must score 1.0. I reviewed every case against rules R1 to R8 and the MEL excerpt.
 
 ### 3.2 Evaluation set-up
 | Model | Family | Provider and hardware | Quantisation | Parameters |
@@ -218,5 +218,5 @@ switch on constrained JSON decoding from the first run.
 
 **Declaration of AI-assistant use.** The Kiro AI assistant wrote the code (registry, schemas, harness, tests, report builder)
 and drafted the prompt text, the rules R1 to R8, the MEL excerpt, the golden cases and this report from my direction. I chose
-the domain and scope, reviewed the rules and golden cases **[AUTHOR TO CONFIRM]**, ran the evaluation and checked the reported
+the domain and scope, reviewed the rules and golden cases, ran the evaluation and checked the reported
 numbers against the result files. Only open-weight models were used for the reported results.
