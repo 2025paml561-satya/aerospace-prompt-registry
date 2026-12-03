@@ -1,4 +1,4 @@
-# Part B declaration
+﻿# Part B declaration
 
 <div class="sub" markdown="1">
 PCAM ZG516 Applied Generative AI, Assignment 2, Part B (individual work, 8 marks)
@@ -10,7 +10,7 @@ PCAM ZG516 Applied Generative AI, Assignment 2, Part B (individual work, 8 marks
 | Student ID | 2025paml561 |
 | Use case | Versioned prompt registry for aircraft defect handling (simulated line-maintenance process) |
 | Repository | https://github.com/2025paml561-satya/aerospace-prompt-registry |
-| Report | `report.pdf` in the repository (5 pages, limit 8) |
+| Report | `report.pdf` in the repository (6 pages, limit 8) |
 
 ## 1. Individual work
 I confirm that Part B is my individual submission. I did not share my prompts, business rules or golden set with another
